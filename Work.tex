@@ -1,0 +1,126 @@
+\section{Введение}
+В данном отчете представлена программная реализация численных методов в рамках выполнения задач ознакомительной практики (Вариант 48). Работа включает в себя исследование и решение двух задач: нахождение корней нелинейного уравнения и решение системы линейных алгебраических уравнений.
+
+\section{Ход работы}
+
+\subsection{Лабораторная работа №1. Решение нелинейных уравнений}
+Требуется найти корень нелинейного уравнения методом бисекции и методом Ньютона на отрезке $[-4, -2]$ с точностью $\varepsilon = 0.01$.
+Уравнение Варианта 48:
+\begin{equation}\label{eq:lab1_eq}
+\ln(x + 6.1) - 2\sin(x - 1.4) = 0
+\end{equation}
+
+Код приложения:
+\begin{verbatim}
+import math
+
+def f(x):
+    return math.log(x + 6.1) - 2 * math.sin(x - 1.4)
+
+def df(x):
+    return 1 / (x + 6.1) - 2 * math.cos(x - 1.4)
+
+def bisection(a, b, eps):
+    iterations = 0
+    while abs(b - a) > eps:
+        iterations += 1
+        c = (a + b) / 2
+        if f(c) == 0:
+            return c, iterations
+        elif f(a) * f(c) < 0:
+            b = c
+        else:
+            a = c
+    return (a + b) / 2, iterations
+
+def newton(x0, eps):
+    iterations = 0
+    while True:
+        iterations += 1
+        x_next = x0 - f(x0) / df(x0)
+        if abs(x_next - x0) < eps:
+            return x_next, iterations
+        x0 = x_next
+
+a = -4.0
+b = -2.0
+eps = 0.01
+
+root_bis, iter_bis = bisection(a, b, eps)
+root_new, iter_new = newton(-3.0, eps)
+
+print(f"Метод бисекции: корень = {root_bis:.4f}, итераций = {iter_bis}")
+print(f"Метод Ньютона: корень = {root_new:.4f}, итераций = {iter_new}")
+\end{verbatim}
+
+\subsection{Лабораторная работа №2. Решение систем линейных уравнений}
+Требуется решить СЛАУ методом простой итерации и методом Зейделя с точностью $\varepsilon = 0.001$.
+Система Варианта 48:
+\begin{equation}\label{eq:lab2_sys}
+\begin{cases} 
+12x_1 + 2x_2 + x_3 = 48 \\
+x_1 + 10x_2 + 2x_3 = 24 \\
+2x_1 + x_2 + 8x_3 = 48 
+\end{cases}
+\end{equation}
+
+Код приложения:
+\begin{verbatim}
+def simple_iteration(eps):
+    x1, x2, x3 = 0.0, 0.0, 0.0
+    iterations = 0
+    while True:
+        iterations += 1
+        x1_n = (48 - 2 * x2 - x3) / 12
+        x2_n = (24 - x1 - 2 * x3) / 10
+        x3_n = (48 - 2 * x1 - x2) / 8
+        
+        if max(abs(x1_n - x1), abs(x2_n - x2), abs(x3_n - x3)) < eps:
+            return x1_n, x2_n, x3_n, iterations
+        x1, x2, x3 = x1_n, x2_n, x3_n
+
+def seidel(eps):
+    x1, x2, x3 = 0.0, 0.0, 0.0
+    iterations = 0
+    while True:
+        iterations += 1
+        x1_old, x2_old, x3_old = x1, x2, x3
+        
+        x1 = (48 - 2 * x2 - x3) / 12
+        x2 = (24 - x1 - 2 * x3) / 10
+        x3 = (48 - 2 * x1 - x2) / 8
+        
+        if max(abs(x1 - x1_old), abs(x2 - x2_old), abs(x3 - x3_old)) < eps:
+            return x1, x2, x3, iterations
+
+eps = 0.001
+
+x1_i, x2_i, x3_i, iter_i = simple_iteration(eps)
+x1_s, x2_s, x3_s, iter_s = seidel(eps)
+
+print("Метод простой итерации:")
+print(f"x1 = {x1_i:.4f}, x2 = {x2_i:.4f}, x3 = {x3_i:.4f}, итераций = {iter_i}\n")
+
+print("Метод Зейделя:")
+print(f"x1 = {x1_s:.4f}, x2 = {x2_s:.4f}, x3 = {x3_s:.4f}, итераций = {iter_s}")
+\end{verbatim}
+
+\section{Графики и скриншоты программы}
+\label{sec:picexample}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\textwidth]{lab1_plot.png}
+	\caption{График функции и корень для ЛР №1}
+\end{figure}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\textwidth]{lab_screens.png}
+	\caption{Скриншот работы программ вычислительной математики}
+\end{figure}
+
+\section{Список литературы}
+\begin{enumerate}
+ \item Самарский А. А., Гулин А. В. Численные методы. — М.: Наука, 1989.
+\end{enumerate}
